@@ -1,12 +1,15 @@
 {
-  "name": "urban-tadka-kitchen",
+  "name": "cloudkitchenwebsitedemoanti109875422",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "open-next:build": "opennextjs-cloudflare build"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
@@ -18,6 +21,7 @@
     "tailwind-merge": "^3.0.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.2",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20.17.19",
     "@types/react": "^18.3.18",
@@ -25,6 +29,7 @@
     "autoprefixer": "^10.4.20",
     "postcss": "^8.5.2",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "wrangler": "^4.121.0"
   }
 }
