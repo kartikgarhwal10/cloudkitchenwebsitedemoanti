@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import {
   CheckCircle2,
   Clock,
@@ -21,9 +22,15 @@ import { OrderStatus } from '@/lib/types';
 import { formatPrice } from '@/lib/utils';
 import { VegBadge } from '@/components/common/VegBadge';
 
-export default function TrackOrderPage({ params }: { params: { id: string } }) {
+interface TrackOrderPageProps {
+  params: Promise<{ id: string }>;
+}
+
+export default function TrackOrderPage({ params }: TrackOrderPageProps) {
+  const routeParams = useParams<{ id: string }>();
+  const id = routeParams?.id;
   const { getOrderById, updateOrderStatus } = useOrders();
-  const order = getOrderById(params.id);
+  const order = id ? getOrderById(id) : undefined;
 
   const statusSteps: Array<{
     status: OrderStatus;
@@ -68,7 +75,7 @@ export default function TrackOrderPage({ params }: { params: { id: string } }) {
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center">
         <h2 className="text-2xl font-heading font-black text-brand-dark mb-2">Order Not Found</h2>
         <p className="text-xs text-brand-gray-500 mb-6">
-          Could not find tracking data for #{params.id}.
+          Could not find tracking data for #{id || ''}.
         </p>
         <Link
           href="/menu"

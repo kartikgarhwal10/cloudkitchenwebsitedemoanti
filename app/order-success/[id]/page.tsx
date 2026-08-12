@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import confetti from 'canvas-confetti';
 import {
   CheckCircle2,
@@ -20,10 +20,16 @@ import { useOrders } from '@/context/order-context';
 import { formatPrice } from '@/lib/utils';
 import { VegBadge } from '@/components/common/VegBadge';
 
-export default function OrderSuccessPage({ params }: { params: { id: string } }) {
+interface OrderSuccessPageProps {
+  params: Promise<{ id: string }>;
+}
+
+export default function OrderSuccessPage({ params }: OrderSuccessPageProps) {
+  const routeParams = useParams<{ id: string }>();
+  const id = routeParams?.id;
   const router = useRouter();
   const { getOrderById } = useOrders();
-  const order = getOrderById(params.id);
+  const order = id ? getOrderById(id) : undefined;
 
   // Trigger celebration confetti on mount
   useEffect(() => {
@@ -43,7 +49,7 @@ export default function OrderSuccessPage({ params }: { params: { id: string } })
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center">
         <h2 className="text-2xl font-heading font-bold text-brand-dark mb-2">Order Not Found</h2>
         <p className="text-xs text-brand-gray-500 mb-6">
-          We couldn't locate order reference #{params.id}.
+          We couldn't locate order reference #{id || ''}.
         </p>
         <Link
           href="/menu"

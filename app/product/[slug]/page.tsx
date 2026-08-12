@@ -4,11 +4,12 @@ import { db } from '@/lib/db';
 import { ProductDetailView } from '@/components/product/ProductDetailView';
 
 interface ProductPageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export function generateMetadata({ params }: ProductPageProps) {
-  const product = db.getProductBySlug(params.slug);
+export async function generateMetadata({ params }: ProductPageProps) {
+  const { slug } = await params;
+  const product = db.getProductBySlug(slug);
   if (!product) return { title: 'Product Not Found | Urban Tadka Kitchen' };
 
   return {
@@ -19,8 +20,9 @@ export function generateMetadata({ params }: ProductPageProps) {
 
 export const revalidate = 0;
 
-export default function ProductPage({ params }: ProductPageProps) {
-  const product = db.getProductBySlug(params.slug);
+export default async function ProductPage({ params }: ProductPageProps) {
+  const { slug } = await params;
+  const product = db.getProductBySlug(slug);
 
   if (!product) {
     notFound();

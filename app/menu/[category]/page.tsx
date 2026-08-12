@@ -4,12 +4,19 @@ import { db } from '@/lib/db';
 import { MenuExplorer } from '@/components/menu/MenuExplorer';
 
 interface CategoryPageProps {
-  params: { category: string };
+  params: Promise<{ category: string }>;
 }
 
-export function generateMetadata({ params }: CategoryPageProps) {
-  const category = db.getCategoryBySlug(params.category);
-  if (!category) return { title: 'Category Not Found | Urban Tadka Kitchen' };
+export async function generateMetadata({ params }: CategoryPageProps) {
+  const { category: categorySlug } = await params;
+
+  const category = db.getCategoryBySlug(categorySlug);
+
+  if (!category) {
+    return {
+      title: 'Category Not Found | Urban Tadka Kitchen',
+    };
+  }
 
   return {
     title: `${category.name} Menu | Urban Tadka Kitchen`,
@@ -19,8 +26,13 @@ export function generateMetadata({ params }: CategoryPageProps) {
 
 export const revalidate = 0;
 
-export default function CategoryMenuPage({ params }: CategoryPageProps) {
-  const category = db.getCategoryBySlug(params.category);
+export default async function CategoryMenuPage({
+  params,
+}: CategoryPageProps) {
+  const { category: categorySlug } = await params;
+
+  const category = db.getCategoryBySlug(categorySlug);
+
   if (!category) {
     notFound();
   }
@@ -29,11 +41,17 @@ export default function CategoryMenuPage({ params }: CategoryPageProps) {
   const products = db.getProducts();
 
   return (
-    <Suspense fallback={<div className="p-12 text-center text-sm">Loading Category Menu...</div>}>
+    <Suspense
+      fallback={
+        <div className="p-12 text-center text-sm">
+          Loading Category Menu...
+        </div>
+      }
+    >
       <MenuExplorer
         initialCategories={categories}
         initialProducts={products}
-        initialCategorySlug={params.category}
+        initialCategorySlug={categorySlug}
       />
     </Suspense>
   );
